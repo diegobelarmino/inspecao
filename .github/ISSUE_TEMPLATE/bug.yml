@@ -1,0 +1,45 @@
+name: Bug
+description: Algo não funcionou como esperado
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado pelo relato. Quanto mais específico, mais rápido o problema é resolvido.
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu
+      description: Descreva o comportamento observado e o esperado.
+      placeholder: Ao avaliar uma peça com peso 100, esperava aprovação e recebi uma falha.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      description: Código ou comandos mínimos que reproduzem o problema.
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão da lib
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Versão do Python e sistema
+      placeholder: "3.11.9 no Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Traceback, logs ou qualquer outra informação útil.
+    validations:
+      required: false

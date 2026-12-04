@@ -1,0 +1,23 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto são registradas aqui.
+O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
+e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [Não lançado]
+
+## [0.1.0] - 2026-12-04
+
+### Adicionado
+
+- `Peca` com identificador e atributos livres.
+- Critérios `Faixa` (numérico inclusivo) e `Conjunto` (opções permitidas).
+- Protocolo `Criterio` para regras personalizadas.
+- `Inspecao` que avalia todos os critérios e acumula os motivos de reprovação.
+- `Armazem` com caixas de capacidade fixa, caixa aberta e caixas fechadas.
+- `Relatorio` com totais, motivos por campo e uso de caixas.
+- CLI `inspecao avaliar` e `inspecao lote` com saída em texto ou JSON.
+- Suíte de testes com pytest e CI no GitHub Actions.
+
+[Não lançado]: https://github.com/diegobelarmino/inspecao/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/diegobelarmino/inspecao/releases/tag/v0.1.0

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dúvida de uso
+    url: https://github.com/diegobelarmino/inspecao/discussions
+    about: Perguntas sobre como usar a biblioteca vão nas Discussions.
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/diegobelarmino/inspecao/security/advisories/new
+    about: Não abra issue pública para falhas de segurança.

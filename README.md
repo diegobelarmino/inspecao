@@ -1,0 +1,132 @@
+# inspecao
+
+[![CI](https://github.com/diegobelarmino/inspecao/actions/workflows/ci.yml/badge.svg)](https://github.com/diegobelarmino/inspecao/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/inspecao.svg)](https://pypi.org/project/inspecao/)
+[![Python](https://img.shields.io/pypi/pyversions/inspecao.svg)](https://pypi.org/project/inspecao/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Inspeção de peças com regras declarativas, armazenamento em caixas e relatório — sem dependências.
+
+A ideia é simples: você descreve o que é uma peça aprovada, o pacote aplica as regras, **coleta todos os motivos de reprovação** (não para no primeiro erro), guarda as aprovadas em caixas com capacidade fixa e fecha o relatório.
+
+## Instalação
+
+```bash
+pip install inspecao
+```
+
+Requer Python 3.10+.
+
+## Uso rápido
+
+```python
+from inspecao import Armazem, Conjunto, Faixa, Inspecao, Peca, Relatorio
+
+inspecao = Inspecao(
+    [
+        Faixa("peso", 95, 105, unidade="g"),
+        Conjunto("cor", {"azul", "verde"}),
+        Faixa("comprimento", 10, 20, unidade="cm"),
+    ]
+)
+
+peca = Peca("QL-001", peso=100, cor="Azul", comprimento=15)
+resultado = inspecao.avaliar(peca)
+
+resultado.aprovado  # True
+resultado.motivos  # ()
+```
+
+Uma peça reprovada acumula todos os problemas:
+
+```python
+reprovada = inspecao.avaliar(Peca("QL-015", peso=110, cor="amarela", comprimento=25))
+reprovada.campos_reprovados
+# ('peso', 'cor', 'comprimento')
+print("\n".join(reprovada.motivos))
+# Peso de 110 g fora da faixa de 95 g a 105 g.
+# Cor 'amarela' não permitido. Aceitos: azul, verde.
+# Comprimento de 25 cm fora da faixa de 10 cm a 20 cm.
+```
+
+## Armazenamento em caixas
+
+```python
+armazem = Armazem(capacidade=10)
+
+for numero in range(1, 13):
+    evento = armazem.adicionar(Peca(f"QL-{numero:03d}", peso=100))
+    if evento.fechou:
+        print(f"caixa {evento.caixa.numero} fechou com {evento.caixa.ocupacao} peças")
+
+armazem.caixas_fechadas  # (Caixa(numero=1, ...),)
+armazem.caixa_aberta  # Caixa(numero=2, ocupacao=2)
+armazem.caixas_usadas  # 2
+```
+
+## Relatório
+
+```python
+relatorio = Relatorio.de(inspecao.avaliar_lote(pecas), armazem)
+relatorio.como_dict()
+# {'total': 16, 'aprovadas': 12, 'reprovadas': 4,
+#  'por_motivo': {'comprimento': 2, 'cor': 2, 'peso': 2},
+#  'reprovadas_pecas': ['QL-016', 'QL-015', ...],
+#  'caixas_fechadas': 1, 'caixas_usadas': 2}
+```
+
+## Linha de comando
+
+```bash
+inspecao avaliar --id QL-001 --peso 100 --cor azul --comprimento 15
+# QL-001: aprovada
+
+inspecao lote pecas.csv --capacidade 10
+# Total: 3
+# Aprovadas: 1
+# ...
+```
+
+O CSV precisa das colunas `identificador,peso,cor,comprimento`. O comando `avaliar` sai com código `1` quando a peça é reprovada, o que permite usar em pipeline.
+
+```bash
+inspecao lote pecas.csv --json --quieto | jq .reprovadas
+```
+
+## Regras da CLI padrão
+
+| Campo | Regra |
+| --- | --- |
+| `peso` | entre 95 g e 105 g (inclusive) |
+| `cor` | `azul` ou `verde`, sem diferenciar maiúsculas |
+| `comprimento` | entre 10 cm e 20 cm (inclusive) |
+
+Na API Python as regras são suas: `Faixa`, `Conjunto` ou qualquer objeto que implemente o protocolo `Criterio`.
+
+## Critérios personalizados
+
+```python
+from inspecao import Falha
+
+
+class Par:
+    """Exige que o campo seja um número par."""
+
+    def __init__(self, campo: str) -> None:
+        self.campo = campo
+
+    def avaliar(self, valor):
+        if valor is None or valor % 2:
+            return Falha(self.campo, valor, f"{self.campo} precisa ser par.")
+        return None
+```
+
+## Documentação
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — como rodar os testes e enviar mudanças
+- [CHANGELOG.md](CHANGELOG.md) — histórico de versões
+- [SECURITY.md](SECURITY.md) — como reportar vulnerabilidades
+
+## Licença
+
+MIT — veja [LICENSE](LICENSE).
