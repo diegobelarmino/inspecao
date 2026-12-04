@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
 
@@ -107,4 +108,37 @@ class Conjunto:
             self.campo,
             valor,
             f"{rotulo} {normalizado!r} não permitido. Aceitos: {opcoes}.",
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Regex:
+    """Exige que um campo textual corresponda inteiramente a uma expressão regular."""
+
+    campo: str
+    padrao: str
+    rotulo: str | None = None
+    _padrao_compilado: re.Pattern[str] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        try:
+            compilado = re.compile(self.padrao)
+        except re.error as erro:
+            raise ValueError(
+                f"Padrão regex inválido para {self.campo!r}: {self.padrao!r} ({erro})."
+            ) from erro
+        object.__setattr__(self, "_padrao_compilado", compilado)
+
+    def avaliar(self, valor: Any) -> Falha | None:
+        rotulo = self.rotulo or self.campo.capitalize()
+        if valor is None or (isinstance(valor, str) and not valor.strip()):
+            return Falha(self.campo, valor, f"{rotulo} não informado.")
+        if not isinstance(valor, str):
+            return Falha(self.campo, valor, f"{rotulo} deve ser texto, recebido {valor!r}.")
+        if self._padrao_compilado.fullmatch(valor) is not None:
+            return None
+        return Falha(
+            self.campo,
+            valor,
+            f"{rotulo} {valor!r} não corresponde ao padrão {self.padrao}.",
         )

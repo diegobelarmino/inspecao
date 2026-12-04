@@ -1,7 +1,7 @@
 """Inspeção e armazenamento de peças com regras declarativas."""
 
 from .armazem import Armazem, Caixa, Evento
-from .criterios import Conjunto, Criterio, Faixa, Falha
+from .criterios import Conjunto, Criterio, Faixa, Falha, Regex
 from .inspecao import Inspecao, Resultado
 from .peca import Peca
 from .relatorio import Relatorio
@@ -18,6 +18,7 @@ __all__ = [
     "Falha",
     "Inspecao",
     "Peca",
+    "Regex",
     "Relatorio",
     "Resultado",
     "__version__",

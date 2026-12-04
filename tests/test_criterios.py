@@ -1,6 +1,6 @@
 import pytest
 
-from inspecao import Conjunto, Faixa
+from inspecao import Conjunto, Faixa, Regex
 
 
 class TestFaixa:
@@ -70,3 +70,35 @@ class TestConjunto:
     def test_lista_de_opcoes_vazia_e_invalida(self):
         with pytest.raises(ValueError):
             Conjunto("cor", set())
+
+
+class TestRegex:
+    padrao = r"^QL-\d{3}$"
+
+    def test_valor_que_corresponde_ao_padrao_passa(self):
+        assert Regex("codigo", self.padrao).avaliar("QL-001") is None
+
+    def test_valor_invalido_reprova_com_a_mensagem_e_o_padrao(self):
+        falha = Regex("codigo", self.padrao, rotulo="Código").avaliar("ql-1")
+        assert falha is not None
+        assert falha.campo == "codigo"
+        assert falha.valor == "ql-1"
+        assert falha.mensagem == "Código 'ql-1' não corresponde ao padrão ^QL-\\d{3}$."
+
+    def test_valor_ausente_reprova(self):
+        falha = Regex("codigo", self.padrao, rotulo="Código").avaliar(None)
+        assert falha is not None
+        assert falha.mensagem == "Código não informado."
+
+    def test_texto_vazio_reprova(self):
+        assert Regex("codigo", self.padrao).avaliar("   ") is not None
+
+    def test_valor_nao_textual_reprova_sem_gerar_excecao(self):
+        assert Regex("codigo", self.padrao).avaliar(123) is not None
+
+    def test_padrao_invalido_e_rejeitado_na_criacao(self):
+        with pytest.raises(ValueError, match="Padrão regex inválido"):
+            Regex("codigo", "[")
+
+    def test_padrao_exige_que_o_campo_inteiro_corresponda(self):
+        assert Regex("codigo", r"QL-\d{3}").avaliar("QL-001-extra") is not None
