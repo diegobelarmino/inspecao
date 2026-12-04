@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/diegobelarmino/inspecao/actions/workflows/ci.yml/badge.svg)](https://github.com/diegobelarmino/inspecao/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/inspecao.svg)](https://pypi.org/project/inspecao/)
+[![Downloads](https://img.shields.io/pypi/dm/inspecao.svg)](https://pypi.org/project/inspecao/)
 [![Python](https://img.shields.io/pypi/pyversions/inspecao.svg)](https://pypi.org/project/inspecao/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -126,6 +127,14 @@ class Par:
 - [CONTRIBUTING.md](CONTRIBUTING.md) — como rodar os testes e enviar mudanças
 - [CHANGELOG.md](CHANGELOG.md) — histórico de versões
 - [SECURITY.md](SECURITY.md) — como reportar vulnerabilidades
+
+## Contribuindo
+
+Projeto pequeno, contribuição bem-vinda. As tarefas abertas para começar estão em
+[`good first issue`](https://github.com/diegobelarmino/inspecao/labels/good%20first%20issue):
+critério `Regex`, entrada JSON no `lote`, saída em tabela Markdown e um exemplo executável.
+
+Abra uma issue antes de mexer na API pública (`Peca`, `Inspecao`, `Armazem`, `Relatorio`).
 
 ## Licença
 
