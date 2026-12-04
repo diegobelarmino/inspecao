@@ -102,7 +102,18 @@ inspecao lote pecas.csv --json --quieto | jq .reprovadas
 | `cor` | `azul` ou `verde`, sem diferenciar maiúsculas |
 | `comprimento` | entre 10 cm e 20 cm (inclusive) |
 
-Na API Python as regras são suas: `Faixa`, `Conjunto` ou qualquer objeto que implemente o protocolo `Criterio`.
+Na API Python as regras são suas: `Faixa`, `Conjunto`, `Regex` ou qualquer objeto que implemente o protocolo `Criterio`.
+
+### Validar texto com expressões regulares
+
+```python
+from inspecao import Inspecao, Peca, Regex
+
+inspecao = Inspecao([Regex("codigo", r"^QL-\d{3}$", rotulo="Código")])
+inspecao.avaliar(Peca("P1", codigo="QL-001")).aprovado  # True
+```
+
+O padrão precisa corresponder ao campo inteiro. Valores ausentes, vazios ou não textuais são reprovados; um padrão inválido gera `ValueError` ao criar o critério.
 
 ## Critérios personalizados
 
@@ -132,7 +143,7 @@ class Par:
 
 Projeto pequeno, contribuição bem-vinda. As tarefas abertas para começar estão em
 [`good first issue`](https://github.com/diegobelarmino/inspecao/labels/good%20first%20issue):
-critério `Regex`, entrada JSON no `lote`, saída em tabela Markdown e um exemplo executável.
+entrada JSON no `lote`, saída em tabela Markdown e um exemplo executável.
 
 Abra uma issue antes de mexer na API pública (`Peca`, `Inspecao`, `Armazem`, `Relatorio`).
 
