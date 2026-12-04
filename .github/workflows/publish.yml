@@ -1,9 +1,13 @@
 name: Publicar no PyPI
 
+# Manual por enquanto: o Trusted Publishing precisa ser configurado em
+# https://pypi.org/manage/account/publishing/ antes de publicar.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
+    inputs:
+      motivo:
+        description: Motivo da publicação
+        required: false
 
 permissions:
   contents: read
