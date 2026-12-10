@@ -30,7 +30,13 @@ class Peca:
         object.__setattr__(self, "atributos", MappingProxyType(dict(atributos)))
 
     def valor(self, campo: str) -> Any:
-        """Devolve o valor do campo, ou ``None`` quando ausente."""
+        """Devolve o valor do campo, ou ``None`` quando ausente.
+
+        O identificador é campo de primeira classe: ``valor("identificador")``
+        devolve o próprio identificador, e não o atributo de mesmo nome.
+        """
+        if campo == "identificador":
+            return self.identificador
         return self.atributos.get(campo)
 
     def __repr__(self) -> str:

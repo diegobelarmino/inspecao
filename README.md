@@ -50,6 +50,8 @@ print("\n".join(reprovada.motivos))
 # Comprimento de 25 cm fora da faixa de 10 cm a 20 cm.
 ```
 
+O identificador também é um campo avaliável: `Peca.valor("identificador")` devolve o identificador, o que permite critérios como `Regex("identificador", r"QL-\d{3}")`.
+
 ## Armazenamento em caixas
 
 ```python
