@@ -47,6 +47,9 @@ jobs:
       - name: Testes
         run: pytest
 
+      - name: Exemplo executável
+        run: python examples/criterio_personalizado.py
+
   build:
     name: Empacotar
     runs-on: ubuntu-latest
