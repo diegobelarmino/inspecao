@@ -164,6 +164,15 @@ O padrão precisa corresponder ao campo inteiro. Valores ausentes, vazios ou nã
 
 ## Critérios personalizados
 
+O exemplo completo e executável está em [`examples/criterio_personalizado.py`](examples/criterio_personalizado.py):
+
+```bash
+python examples/criterio_personalizado.py
+# QL-001: aprovada
+# QL-002: reprovada
+#   - peso precisa ser par, recebido 101.
+```
+
 ```python
 from inspecao import Falha
 
@@ -180,6 +189,8 @@ class Par:
         return None
 ```
 
+Um critério precisa apenas de `campo` e `avaliar`: devolva `None` quando a peça passa e uma `Falha` com a mensagem em português quando não passa. A mensagem é o que aparece em `Resultado.motivos` e no relatório.
+
 ## Documentação
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — como rodar os testes e enviar mudanças
@@ -189,8 +200,7 @@ class Par:
 ## Contribuindo
 
 Projeto pequeno, contribuição bem-vinda. As tarefas abertas para começar estão em
-[`good first issue`](https://github.com/diegobelarmino/inspecao/labels/good%20first%20issue):
-entrada JSON no `lote`, saída em tabela Markdown e um exemplo executável.
+[`good first issue`](https://github.com/diegobelarmino/inspecao/labels/good%20first%20issue).
 
 Abra uma issue antes de mexer na API pública (`Peca`, `Inspecao`, `Armazem`, `Relatorio`).
 
