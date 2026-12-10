@@ -88,6 +88,13 @@ inspecao lote pecas.csv --capacidade 10
 # ...
 ```
 
+Para conferir a versão instalada (útil em bug report):
+
+```bash
+inspecao --versao
+# inspecao 0.1.0
+```
+
 O CSV precisa das colunas `identificador,peso,cor,comprimento`. O comando `avaliar` sai com código `1` quando a peça é reprovada, o que permite usar em pipeline.
 
 ```bash

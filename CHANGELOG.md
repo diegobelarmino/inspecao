@@ -9,6 +9,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Adicionado
 
 - Critério `Regex` para validar campos textuais com expressões regulares, incluindo validação do padrão na criação e mensagens de falha em português.
+- Opção `--versao` na CLI, que imprime a versão instalada a partir de `__version__`.
 
 ## [0.1.0] - 2026-12-04
 
