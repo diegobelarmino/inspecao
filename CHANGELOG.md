@@ -11,6 +11,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Critério `Regex` para validar campos textuais com expressões regulares, incluindo validação do padrão na criação e mensagens de falha em português.
 - Opção `--versao` na CLI, que imprime a versão instalada a partir de `__version__`.
 - Opção `--formato {texto,json,markdown}` no comando `lote`, com tabela Markdown pronta para colar e escape de `|` nos identificadores; `--json` segue como atalho.
+- Comando `lote` aceita JSON (lista de objetos) além de CSV, escolhido pela extensão do arquivo, com erro claro para extensão desconhecida ou JSON inválido.
 
 ## [0.1.0] - 2026-12-04
 

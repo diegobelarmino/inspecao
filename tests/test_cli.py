@@ -151,3 +151,72 @@ class TestCliLoteMarkdown:
         )
         assert main(["lote", str(arquivo), "--formato", "xtable"]) == 2
         assert "invalid choice" in capsys.readouterr().err
+
+
+class TestCliLoteJson:
+    def test_lista_valida(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.json"
+        arquivo.write_text(
+            json.dumps(
+                [
+                    {"identificador": "QL-001", "peso": 100, "cor": "azul", "comprimento": 15},
+                    {"identificador": "QL-002", "peso": 80, "cor": "azul", "comprimento": 15},
+                ]
+            ),
+            encoding="utf-8",
+        )
+        codigo = main(["lote", str(arquivo), "--quieto", "--json"])
+        dados = json.loads(capsys.readouterr().out)
+        assert codigo == 0
+        assert dados["total"] == 2
+        assert dados["aprovadas"] == 1
+        assert dados["por_motivo"] == {"peso": 1}
+
+    def test_saida_igual_ao_csv(self, tmp_path, capsys):
+        conteudo = [{"identificador": "QL-001", "peso": 100, "cor": "azul", "comprimento": 15}]
+        csv_json = tmp_path / "pecas.json"
+        csv_json.write_text(json.dumps(conteudo), encoding="utf-8")
+        csv_txt = tmp_path / "pecas.csv"
+        csv_txt.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,100,azul,15\n", encoding="utf-8"
+        )
+        main(["lote", str(csv_json), "--quieto", "--json"])
+        de_json = json.loads(capsys.readouterr().out)
+        main(["lote", str(csv_txt), "--quieto", "--json"])
+        de_csv = json.loads(capsys.readouterr().out)
+        assert de_json == de_csv
+
+    def test_campo_faltando_vira_peca_reprovada(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.json"
+        arquivo.write_text(
+            json.dumps([{"identificador": "QL-001", "cor": "azul", "comprimento": 15}]),
+            encoding="utf-8",
+        )
+        main(["lote", str(arquivo), "--quieto", "--json"])
+        dados = json.loads(capsys.readouterr().out)
+        assert dados["reprovadas"] == 1
+        assert dados["por_motivo"] == {"peso": 1}
+
+    def test_json_malformado_retorna_erro(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.json"
+        arquivo.write_text("[{", encoding="utf-8")
+        assert main(["lote", str(arquivo)]) == 2
+        assert "JSON inválido" in capsys.readouterr().err
+
+    def test_json_sem_lista_retorna_erro(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.json"
+        arquivo.write_text('{"identificador": "QL-001"}', encoding="utf-8")
+        assert main(["lote", str(arquivo)]) == 2
+        assert "lista de peças" in capsys.readouterr().err
+
+    def test_item_que_nao_e_objeto_retorna_erro(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.json"
+        arquivo.write_text('["QL-001"]', encoding="utf-8")
+        assert main(["lote", str(arquivo)]) == 2
+        assert "não é um objeto" in capsys.readouterr().err
+
+    def test_extensao_desconhecida_retorna_erro(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.txt"
+        arquivo.write_text("", encoding="utf-8")
+        assert main(["lote", str(arquivo)]) == 2
+        assert "não suportada" in capsys.readouterr().err

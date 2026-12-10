@@ -6,7 +6,7 @@ import argparse
 import csv
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from . import __version__
@@ -27,17 +27,57 @@ def _num(texto: str) -> float:
     return float(texto.replace(",", "."))
 
 
-def _peca_de_linha(linha: dict[str, str], numero: int) -> Peca:
-    identificador = (linha.get("identificador") or "").strip() or f"linha-{numero}"
+def _texto(valor: object) -> str:
+    """Normaliza um valor de CSV ou JSON para texto aparado."""
+    if valor is None:
+        return ""
+    return str(valor).strip()
+
+
+def _peca_de_registro(registro: Mapping[str, object], numero: int) -> Peca:
+    identificador = _texto(registro.get("identificador")) or f"linha-{numero}"
     atributos: dict[str, object] = {}
     for campo in ("peso", "comprimento"):
-        bruto = (linha.get(campo) or "").strip()
+        bruto = _texto(registro.get(campo))
         if bruto:
             atributos[campo] = _num(bruto)
-    cor = (linha.get("cor") or "").strip()
+    cor = _texto(registro.get("cor"))
     if cor:
         atributos["cor"] = cor
     return Peca(identificador, **atributos)
+
+
+def _ler_csv(caminho: Path) -> list[Peca]:
+    with caminho.open(encoding="utf-8", newline="") as arquivo:
+        linhas = list(csv.DictReader(arquivo))
+    return [_peca_de_registro(linha, numero) for numero, linha in enumerate(linhas, start=1)]
+
+
+def _ler_json(caminho: Path) -> list[Peca]:
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as erro:
+        raise ValueError(f"JSON inválido em {caminho.name}: {erro}") from erro
+    if not isinstance(dados, list):
+        raise ValueError(f"{caminho.name} precisa conter uma lista de peças.")
+    pecas: list[Peca] = []
+    for numero, registro in enumerate(dados, start=1):
+        if not isinstance(registro, Mapping):
+            raise ValueError(f"Item {numero} de {caminho.name} não é um objeto.")
+        pecas.append(_peca_de_registro(registro, numero))
+    return pecas
+
+
+def _ler_pecas(caminho: Path) -> list[Peca]:
+    """Escolhe o leitor pela extensão do arquivo."""
+    extensao = caminho.suffix.lower()
+    if extensao == ".csv":
+        return _ler_csv(caminho)
+    if extensao == ".json":
+        return _ler_json(caminho)
+    raise ValueError(
+        f"Extensão {extensao or 'ausente'!r} não suportada em {caminho.name}: use .csv ou .json."
+    )
 
 
 def _imprimir_resultado(resultado: Resultado, como_json: bool) -> None:
@@ -101,15 +141,13 @@ def _comando_lote(args: argparse.Namespace) -> int:
     armazem = Armazem(capacidade=args.capacidade)
     resultados: list[Resultado] = []
 
-    with caminho.open(encoding="utf-8", newline="") as arquivo:
-        for numero, linha in enumerate(csv.DictReader(arquivo), start=1):
-            peca = _peca_de_linha(linha, numero)
-            resultado = inspecao.avaliar(peca)
-            if resultado.aprovado:
-                armazem.adicionar(peca)
-            resultados.append(resultado)
-            if not args.quieto:
-                _imprimir_resultado(resultado, False)
+    for peca in _ler_pecas(caminho):
+        resultado = inspecao.avaliar(peca)
+        if resultado.aprovado:
+            armazem.adicionar(peca)
+        resultados.append(resultado)
+        if not args.quieto:
+            _imprimir_resultado(resultado, False)
 
     relatorio = Relatorio.de(resultados, armazem)
     formato = "json" if args.json else args.formato
@@ -153,9 +191,10 @@ def _construir_parser() -> argparse.ArgumentParser:
     avaliar.set_defaults(func=_comando_avaliar)
 
     lote = sub.add_parser(
-        "lote", help="Inspeciona um CSV com colunas identificador,peso,cor,comprimento."
+        "lote",
+        help="Inspeciona um arquivo .csv ou .json com peças.",
     )
-    lote.add_argument("arquivo", help="Caminho do CSV.")
+    lote.add_argument("arquivo", help="Caminho do arquivo (.csv ou .json).")
     lote.add_argument("--capacidade", type=int, default=10, help="Peças por caixa (padrão: 10).")
     lote.add_argument(
         "--formato",
