@@ -14,6 +14,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Opção `--versao` na CLI, que imprime a versão instalada a partir de `__version__`.
 - Opção `--formato {texto,json,markdown,csv}` no comando `lote`, com tabela Markdown pronta para colar, escape de `|` nos identificadores e CSV no formato `tipo,chave,valor`; `--json` segue como atalho.
 - Opção `--saida` no comando `lote` para gravar o relatório em arquivo.
+- Opção `--falhar` no comando `lote`, que sai com código `1` quando há peça reprovada.
 - Comando `lote` aceita JSON (lista de objetos) além de CSV, escolhido pela extensão do arquivo, com erro claro para extensão desconhecida ou JSON inválido.
 
 ### Corrigido

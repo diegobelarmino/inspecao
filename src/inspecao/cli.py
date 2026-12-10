@@ -235,6 +235,8 @@ def _comando_lote(args: argparse.Namespace) -> int:
         if formato == "texto":
             print()
         print(texto)
+    if args.falhar and relatorio.reprovadas:
+        return 1
     return 0
 
 
@@ -289,6 +291,11 @@ def _construir_parser() -> argparse.ArgumentParser:
         "--saida",
         metavar="ARQUIVO",
         help="Grava o relatório no arquivo em vez de imprimir.",
+    )
+    lote.add_argument(
+        "--falhar",
+        action="store_true",
+        help="Sai com código 1 quando alguma peça for reprovada (útil em CI).",
     )
     lote.add_argument(
         "--regras",

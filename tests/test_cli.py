@@ -240,6 +240,29 @@ class TestCliLoteSaida:
         assert 'metrica,pecas_reprovadas,"A,B"' in capsys.readouterr().out
 
 
+class TestCliLoteFalhar:
+    def test_sem_flag_sai_com_zero_com_reprovada(self, tmp_path):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,80,azul,15\n", encoding="utf-8"
+        )
+        assert main(["lote", str(pecas), "--quieto"]) == 0
+
+    def test_com_flag_e_reprovada_sai_com_um(self, tmp_path):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,80,azul,15\n", encoding="utf-8"
+        )
+        assert main(["lote", str(pecas), "--quieto", "--falhar"]) == 1
+
+    def test_com_flag_e_tudo_aprovado_sai_com_zero(self, tmp_path):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,100,azul,15\n", encoding="utf-8"
+        )
+        assert main(["lote", str(pecas), "--quieto", "--falhar"]) == 0
+
+
 class TestCliLoteJson:
     def test_lista_valida(self, tmp_path, capsys):
         arquivo = tmp_path / "pecas.json"
