@@ -153,6 +153,22 @@ class TestCliLoteMarkdown:
         assert "invalid choice" in capsys.readouterr().err
 
 
+class TestCliLoteBom:
+    def test_csv_do_excel_mantem_identificador(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_bytes(
+            "\ufeffidentificador,peso,cor,comprimento\nQL-001,100,azul,15\n".encode("utf-8")
+        )
+        assert main(["lote", str(arquivo)]) == 0
+        assert "QL-001: aprovada" in capsys.readouterr().out
+
+    def test_csv_sem_bom_continua_funcionando(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_bytes(b"identificador,peso,cor,comprimento\nQL-002,100,azul,15\n")
+        assert main(["lote", str(arquivo)]) == 0
+        assert "QL-002: aprovada" in capsys.readouterr().out
+
+
 class TestCliLoteJson:
     def test_lista_valida(self, tmp_path, capsys):
         arquivo = tmp_path / "pecas.json"

@@ -48,7 +48,8 @@ def _peca_de_registro(registro: Mapping[str, object], numero: int) -> Peca:
 
 
 def _ler_csv(caminho: Path) -> list[Peca]:
-    with caminho.open(encoding="utf-8", newline="") as arquivo:
+    # utf-8-sig aceita CSV com e sem BOM (Excel exporta com BOM).
+    with caminho.open(encoding="utf-8-sig", newline="") as arquivo:
         linhas = list(csv.DictReader(arquivo))
     return [_peca_de_registro(linha, numero) for numero, linha in enumerate(linhas, start=1)]
 
