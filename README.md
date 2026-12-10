@@ -101,6 +101,30 @@ O CSV precisa das colunas `identificador,peso,cor,comprimento`. O comando `avali
 inspecao lote pecas.csv --json --quieto | jq .reprovadas
 ```
 
+Para colar o resumo em issue, PR ou ata, use `--formato markdown` (identificadores com `|` são escapados):
+
+```bash
+inspecao lote pecas.csv --formato markdown --quieto
+```
+
+```markdown
+| Métrica | Valor |
+| --- | --- |
+| Total | 3 |
+| Aprovadas | 1 |
+| Reprovadas | 2 |
+| Peças reprovadas | A\|B, QL-003 |
+| Caixas fechadas | 0 |
+| Caixas usadas | 1 |
+
+| Motivo | Peças |
+| --- | --- |
+| comprimento | 1 |
+| peso | 1 |
+```
+
+Os formatos disponíveis são `texto` (padrão), `json` e `markdown`; `--json` continua valendo como atalho de `--formato json`.
+
 ## Regras da CLI padrão
 
 | Campo | Regra |
