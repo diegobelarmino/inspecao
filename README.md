@@ -97,7 +97,7 @@ inspecao --versao
 # inspecao 0.1.0
 ```
 
-O comando `lote` aceita CSV (colunas `identificador,peso,cor,comprimento`) ou JSON — uma lista de objetos, escolhida pela extensão do arquivo. O comando `avaliar` sai com código `1` quando a peça é reprovada, o que permite usar em pipeline.
+O comando `lote` aceita CSV (colunas `identificador,peso,cor,comprimento`) ou JSON — uma lista de objetos, escolhida pela extensão do arquivo. O separador do CSV é detectado pelo cabeçalho (`,` , `;` ou tabulação), e `--delimitador ,`/`--delimitador ";"` força um valor. O comando `avaliar` sai com código `1` quando a peça é reprovada, o que permite usar em pipeline.
 
 ```bash
 inspecao lote pecas.csv --json --quieto | jq .reprovadas
