@@ -95,10 +95,24 @@ inspecao --versao
 # inspecao 0.1.0
 ```
 
-O CSV precisa das colunas `identificador,peso,cor,comprimento`. O comando `avaliar` sai com código `1` quando a peça é reprovada, o que permite usar em pipeline.
+O comando `lote` aceita CSV (colunas `identificador,peso,cor,comprimento`) ou JSON — uma lista de objetos, escolhida pela extensão do arquivo. O comando `avaliar` sai com código `1` quando a peça é reprovada, o que permite usar em pipeline.
 
 ```bash
 inspecao lote pecas.csv --json --quieto | jq .reprovadas
+```
+
+```json
+[
+  { "identificador": "QL-001", "peso": 100, "cor": "azul", "comprimento": 15 },
+  { "identificador": "QL-002", "peso": 80, "cor": "azul", "comprimento": 15 }
+]
+```
+
+```bash
+inspecao lote pecas.json --quieto
+# Total: 2
+# Aprovadas: 1
+# ...
 ```
 
 Para colar o resumo em issue, PR ou ata, use `--formato markdown` (identificadores com `|` são escapados):
