@@ -161,6 +161,12 @@ motivo,peso,1
 motivo,comprimento,1
 ```
 
+Para usar em CI, `--falhar` sai com código `1` quando houver peça reprovada (sem a flag, o comando sempre sai com `0`):
+
+```bash
+inspecao lote pecas.csv --quieto --falhar
+```
+
 ## Regras declarativas em arquivo
 
 As regras embutidas (peso, cor e comprimento) são só o padrão. Para inspecionar outro domínio, aponte `--regras` para um JSON ou TOML:
