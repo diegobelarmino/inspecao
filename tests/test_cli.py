@@ -205,6 +205,41 @@ class TestCliLoteDelimitador:
         assert "QL-004: aprovada" in capsys.readouterr().out
 
 
+class TestCliLoteSaida:
+    def test_saida_em_arquivo_nao_imprime(self, tmp_path, capsys):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,100,azul,15\n", encoding="utf-8"
+        )
+        destino = tmp_path / "relatorio.md"
+
+        codigo = main(
+            ["lote", str(pecas), "--formato", "markdown", "--quieto", "--saida", str(destino)]
+        )
+        assert codigo == 0
+        assert capsys.readouterr().out == ""
+        assert "| Total | 1 |" in destino.read_text(encoding="utf-8")
+
+    def test_formato_csv(self, tmp_path, capsys):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,100,azul,15\nQL-002,80,azul,15\n",
+            encoding="utf-8",
+        )
+        main(["lote", str(pecas), "--formato", "csv", "--quieto"])
+        saida = capsys.readouterr().out.splitlines()
+        assert saida[0] == "tipo,chave,valor"
+        assert "metrica,total,2" in saida
+        assert "metrica,reprovadas,1" in saida
+        assert "motivo,peso,1" in saida
+
+    def test_csv_escapa_identificador_com_virgula(self, tmp_path, capsys):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text('identificador,peso,cor,comprimento\n"A,B",80,azul,15\n', encoding="utf-8")
+        main(["lote", str(pecas), "--formato", "csv", "--quieto"])
+        assert 'metrica,pecas_reprovadas,"A,B"' in capsys.readouterr().out
+
+
 class TestCliLoteJson:
     def test_lista_valida(self, tmp_path, capsys):
         arquivo = tmp_path / "pecas.json"
