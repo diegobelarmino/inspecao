@@ -1,0 +1,35 @@
+# Regras de inspeção declarativas.
+#
+# Uso:
+#   inspecao lote pecas.csv --regras examples/regras.toml
+#   inspecao avaliar --id QL-001 --peso 100 --cor azul --comprimento 15 --regras examples/regras.toml
+#
+# Cada [[criterios]] vira um critério: faixa, conjunto ou regex.
+
+[[criterios]]
+tipo = "faixa"
+campo = "peso"
+minimo = 95
+maximo = 105
+unidade = "g"
+rotulo = "Peso"
+
+[[criterios]]
+tipo = "conjunto"
+campo = "cor"
+permitidos = ["azul", "verde"]
+rotulo = "Cor"
+
+[[criterios]]
+tipo = "faixa"
+campo = "comprimento"
+minimo = 10
+maximo = 20
+unidade = "cm"
+rotulo = "Comprimento"
+
+[[criterios]]
+tipo = "regex"
+campo = "lote"
+padrao = "LOT-\\d{3}"
+rotulo = "Lote"
