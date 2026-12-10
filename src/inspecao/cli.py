@@ -203,6 +203,43 @@ def _inspecao_de(args: argparse.Namespace) -> Inspecao:
     return Inspecao(criterios)
 
 
+def _comando_validar(args: argparse.Namespace) -> int:
+    caminho = Path(args.arquivo)
+    pecas = _ler_pecas(caminho, args.delimitador)
+    criterios = carregar_regras(args.regras) if args.regras else REGRA_PADRAO
+    colunas = sorted({"identificador"} | {chave for peca in pecas for chave in peca.atributos})
+    ausentes = {
+        criterio.campo: sum(1 for peca in pecas if peca.valor(criterio.campo) is None)
+        for criterio in criterios
+    }
+    ausentes = {campo: total for campo, total in ausentes.items() if total}
+
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "arquivo": caminho.name,
+                    "pecas": len(pecas),
+                    "colunas": colunas,
+                    "campos_ausentes": ausentes,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        print(f"Arquivo: {caminho.name}")
+        print(f"Peças: {len(pecas)}")
+        print(f"Colunas ({len(colunas)}): {', '.join(colunas) or '—'}")
+        if ausentes:
+            print("Campos exigidos pelas regras e ausentes:")
+            for campo, total in ausentes.items():
+                print(f"  {campo}: {total} peça(s)")
+        else:
+            print("Todas as regras encontram seus campos em todas as peças.")
+    return 1 if ausentes else 0
+
+
 def _comando_avaliar(args: argparse.Namespace) -> int:
     atributos: dict[str, object] = {"peso": args.peso, "comprimento": args.comprimento}
     if args.cor:
@@ -303,6 +340,24 @@ def _construir_parser() -> argparse.ArgumentParser:
         help="Regras em JSON ou TOML (padrão: regras embutidas).",
     )
     lote.set_defaults(func=_comando_lote)
+
+    validar = sub.add_parser(
+        "validar",
+        help="Confere o arquivo e a cobertura dos campos exigidos pelas regras.",
+    )
+    validar.add_argument("arquivo", help="Caminho do arquivo (.csv ou .json).")
+    validar.add_argument(
+        "--delimitador",
+        choices=(",", ";", "\t"),
+        help="Separador do CSV (padrão: detectado pelo cabeçalho).",
+    )
+    validar.add_argument(
+        "--regras",
+        metavar="ARQUIVO",
+        help="Regras em JSON ou TOML (padrão: regras embutidas).",
+    )
+    validar.add_argument("--json", action="store_true", help="Saída em JSON.")
+    validar.set_defaults(func=_comando_validar)
 
     return parser
 
