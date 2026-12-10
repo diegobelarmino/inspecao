@@ -58,10 +58,24 @@ def _peca_de_registro(registro: Mapping[str, object], numero: int) -> Peca:
     return Peca(identificador, **atributos)
 
 
-def _ler_csv(caminho: Path) -> list[Peca]:
+DELIMITADORES = {"virgula": ",", "ponto-e-virgula": ";", "tab": "\t"}
+
+
+def _detectar_delimitador(cabecalho: str) -> str:
+    """Escolhe o separador com mais ocorrências no cabeçalho."""
+    contagem = {delimitador: cabecalho.count(delimitador) for delimitador in ",;\t"}
+    melhor = max(contagem, key=lambda delimitador: contagem[delimitador])
+    return melhor if contagem[melhor] else ","
+
+
+def _ler_csv(caminho: Path, delimitador: str | None = None) -> list[Peca]:
     # utf-8-sig aceita CSV com e sem BOM (Excel exporta com BOM).
     with caminho.open(encoding="utf-8-sig", newline="") as arquivo:
-        linhas = list(csv.DictReader(arquivo))
+        cabecalho = arquivo.readline()
+        arquivo.seek(0)
+        separador = delimitador or _detectar_delimitador(cabecalho)
+        leitor = csv.DictReader(arquivo, delimiter=separador)
+        linhas = list(leitor)
     return [_peca_de_registro(linha, numero) for numero, linha in enumerate(linhas, start=1)]
 
 
@@ -80,11 +94,11 @@ def _ler_json(caminho: Path) -> list[Peca]:
     return pecas
 
 
-def _ler_pecas(caminho: Path) -> list[Peca]:
+def _ler_pecas(caminho: Path, delimitador: str | None = None) -> list[Peca]:
     """Escolhe o leitor pela extensão do arquivo."""
     extensao = caminho.suffix.lower()
     if extensao == ".csv":
-        return _ler_csv(caminho)
+        return _ler_csv(caminho, delimitador)
     if extensao == ".json":
         return _ler_json(caminho)
     raise ValueError(
@@ -158,7 +172,7 @@ def _comando_lote(args: argparse.Namespace) -> int:
     armazem = Armazem(capacidade=args.capacidade)
     resultados: list[Resultado] = []
 
-    for peca in _ler_pecas(caminho):
+    for peca in _ler_pecas(caminho, args.delimitador):
         resultado = inspecao.avaliar(peca)
         if resultado.aprovado:
             armazem.adicionar(peca)
@@ -217,6 +231,11 @@ def _construir_parser() -> argparse.ArgumentParser:
         help="Inspeciona um arquivo .csv ou .json com peças.",
     )
     lote.add_argument("arquivo", help="Caminho do arquivo (.csv ou .json).")
+    lote.add_argument(
+        "--delimitador",
+        choices=(",", ";", "\t"),
+        help="Separador do CSV (padrão: detectado pelo cabeçalho).",
+    )
     lote.add_argument("--capacidade", type=int, default=10, help="Peças por caixa (padrão: 10).")
     lote.add_argument(
         "--formato",

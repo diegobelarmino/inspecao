@@ -17,6 +17,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- CSV com ponto e vírgula (padrão do Excel em português) é lido corretamente: o separador é detectado pelo cabeçalho e pode ser forçado com `--delimitador`.
 - CSV exportado do Excel (UTF-8 com BOM) mantém a coluna `identificador`; antes toda peça virava `linha-N`.
 - `Peca.valor("identificador")` devolve o identificador, permitindo critérios sobre esse campo; antes devolvia `None` e reprovava toda peça.
 - Comando `lote` preserva **todas** as colunas do arquivo como atributos da peça (antes só `peso`, `cor` e `comprimento` chegavam às regras), convertendo valores numéricos automaticamente.

@@ -169,6 +169,42 @@ class TestCliLoteBom:
         assert "QL-002: aprovada" in capsys.readouterr().out
 
 
+class TestCliLoteDelimitador:
+    def test_ponto_e_virgula_e_detectado(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_text(
+            "identificador;peso;cor;comprimento\nQL-001;100;azul;15\n", encoding="utf-8"
+        )
+        assert main(["lote", str(arquivo)]) == 0
+        assert "QL-001: aprovada" in capsys.readouterr().out
+
+    def test_tabulacao_e_detectada(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.tsv.csv"
+        arquivo.write_text(
+            "identificador\tpeso\tcor\tcomprimento\nQL-002\t100\tverde\t15\n", encoding="utf-8"
+        )
+        assert main(["lote", str(arquivo)]) == 0
+        assert "QL-002: aprovada" in capsys.readouterr().out
+
+    def test_delimitador_forcado_vence_a_deteccao(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_text(
+            "identificador;peso;cor;comprimento\nQL-003;100;azul;15\n", encoding="utf-8"
+        )
+        main(["lote", str(arquivo), "--delimitador", ",", "--quieto", "--json"])
+        dados = json.loads(capsys.readouterr().out)
+        assert dados["aprovadas"] == 0
+        assert dados["por_motivo"] == {"peso": 1, "cor": 1, "comprimento": 1}
+
+    def test_decimal_com_virgula_em_csv_com_ponto_e_virgula(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_text(
+            "identificador;peso;cor;comprimento\nQL-004;96,5;azul;15\n", encoding="utf-8"
+        )
+        assert main(["lote", str(arquivo)]) == 0
+        assert "QL-004: aprovada" in capsys.readouterr().out
+
+
 class TestCliLoteJson:
     def test_lista_valida(self, tmp_path, capsys):
         arquivo = tmp_path / "pecas.json"
