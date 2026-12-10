@@ -1,0 +1,59 @@
+name: Inspeção de peças
+description: Inspeciona um arquivo CSV ou JSON e falha o job quando houver peça reprovada.
+author: Diego Belarmino
+
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  arquivo:
+    description: Caminho do arquivo de peças (.csv ou .json).
+    required: true
+  regras:
+    description: Caminho do arquivo de regras (.toml ou .json). Vazio usa as regras embutidas.
+    required: false
+  formato:
+    description: Formato do relatório (texto, json, markdown ou csv).
+    required: false
+    default: markdown
+  saida:
+    description: Arquivo onde gravar o relatório. Vazio escreve em runner temporário.
+    required: false
+  delimitador:
+    description: Separador do CSV ("," ou ";"). Vazio detecta pelo cabeçalho.
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Instalar inspecao
+      shell: bash
+      run: python -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+
+    - name: Inspecionar peças
+      shell: bash
+      env:
+        ENTRADA_ARQUIVO: ${{ inputs.arquivo }}
+        ENTRADA_REGRAS: ${{ inputs.regras }}
+        ENTRADA_FORMATO: ${{ inputs.formato }}
+        ENTRADA_SAIDA: ${{ inputs.saida }}
+        ENTRADA_DELIMITADOR: ${{ inputs.delimitador }}
+      run: |
+        set -euo pipefail
+        saida="${ENTRADA_SAIDA:-$RUNNER_TEMP/inspecao-relatorio}"
+        argumentos=(lote "$ENTRADA_ARQUIVO" --quieto --falhar --formato "$ENTRADA_FORMATO" --saida "$saida")
+        if [ -n "$ENTRADA_REGRAS" ]; then
+          argumentos+=(--regras "$ENTRADA_REGRAS")
+        fi
+        if [ -n "$ENTRADA_DELIMITADOR" ]; then
+          argumentos+=(--delimitador "$ENTRADA_DELIMITADOR")
+        fi
+        inspecao "${argumentos[@]}"
+        {
+          echo "## Inspeção de peças"
+          echo
+          echo "Arquivo: \`$ENTRADA_ARQUIVO\`"
+          echo
+          cat "$saida"
+        } >> "$GITHUB_STEP_SUMMARY"

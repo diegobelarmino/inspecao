@@ -256,6 +256,38 @@ class Par:
 
 Um critério precisa apenas de `campo` e `avaliar`: devolva `None` quando a peça passa e uma `Falha` com a mensagem em português quando não passa. A mensagem é o que aparece em `Resultado.motivos` e no relatório.
 
+## GitHub Action
+
+O repositório é também uma action composite: instala o pacote a partir do próprio repo e roda `lote --falhar`, publicando o relatório no *job summary*.
+
+```yaml
+jobs:
+  inspecionar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: diegobelarmino/inspecao@main
+        with:
+          arquivo: pecas.csv
+          regras: regras.toml
+          formato: markdown
+```
+
+| Entrada | Obrigatória | Padrão |
+| --- | --- | --- |
+| `arquivo` | sim | — |
+| `regras` | não | regras embutidas da CLI |
+| `formato` | não | `markdown` |
+| `saida` | não | arquivo temporário do runner |
+| `delimitador` | não | detectado pelo cabeçalho |
+
+O job falha quando alguma peça é reprovada. Como o exemplo fica no próprio repo, ele é usado como teste em [`.github/workflows/action.yml`](.github/workflows/action.yml).
+
 ## Documentação
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — como rodar os testes e enviar mudanças
