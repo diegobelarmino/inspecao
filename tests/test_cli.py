@@ -1,6 +1,13 @@
 import json
 
+import inspecao
 from inspecao.cli import main
+
+
+class TestCliVersao:
+    def test_mostra_versao_instalada(self, capsys):
+        assert main(["--versao"]) == 0
+        assert capsys.readouterr().out.strip() == f"inspecao {inspecao.__version__}"
 
 
 class TestCliAvaliar:

@@ -9,6 +9,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from . import __version__
 from .armazem import Armazem
 from .criterios import Conjunto, Faixa
 from .inspecao import Inspecao, Resultado
@@ -106,6 +107,12 @@ def _construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="inspecao",
         description="Inspeção de peças: peso 95-105 g, cor azul/verde, comprimento 10-20 cm.",
+    )
+    parser.add_argument(
+        "--versao",
+        action="version",
+        version=f"%(prog)s {__version__}",
+        help="Mostra a versão instalada e sai.",
     )
     sub = parser.add_subparsers(dest="comando", required=True)
 
