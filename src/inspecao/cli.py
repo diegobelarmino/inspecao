@@ -61,6 +61,31 @@ def _imprimir_resultado(resultado: Resultado, como_json: bool) -> None:
             print(f"  - {motivo}")
 
 
+def _celula(valor: object) -> str:
+    """Prepara um valor para uma célula de tabela Markdown."""
+    return " ".join(str(valor).split()).replace("|", "\\|")
+
+
+def _imprimir_relatorio_markdown(relatorio: Relatorio) -> None:
+    dados = relatorio.como_dict()
+    reprovadas = ", ".join(str(identificador) for identificador in dados["reprovadas_pecas"])
+    print("| Métrica | Valor |")
+    print("| --- | --- |")
+    print(f"| Total | {dados['total']} |")
+    print(f"| Aprovadas | {dados['aprovadas']} |")
+    print(f"| Reprovadas | {dados['reprovadas']} |")
+    print(f"| Peças reprovadas | {_celula(reprovadas) or '—'} |")
+    print(f"| Caixas fechadas | {dados['caixas_fechadas']} |")
+    print(f"| Caixas usadas | {dados['caixas_usadas']} |")
+    motivos = relatorio.por_motivo
+    if motivos:
+        print()
+        print("| Motivo | Peças |")
+        print("| --- | --- |")
+        for campo, quantidade in motivos.items():
+            print(f"| {_celula(campo)} | {quantidade} |")
+
+
 def _comando_avaliar(args: argparse.Namespace) -> int:
     atributos: dict[str, object] = {"peso": args.peso, "comprimento": args.comprimento}
     if args.cor:
@@ -87,8 +112,11 @@ def _comando_lote(args: argparse.Namespace) -> int:
                 _imprimir_resultado(resultado, False)
 
     relatorio = Relatorio.de(resultados, armazem)
-    if args.json:
+    formato = "json" if args.json else args.formato
+    if formato == "json":
         print(json.dumps(relatorio.como_dict(), ensure_ascii=False, indent=2))
+    elif formato == "markdown":
+        _imprimir_relatorio_markdown(relatorio)
     else:
         print()
         print(f"Total: {relatorio.total}")
@@ -129,7 +157,15 @@ def _construir_parser() -> argparse.ArgumentParser:
     )
     lote.add_argument("arquivo", help="Caminho do CSV.")
     lote.add_argument("--capacidade", type=int, default=10, help="Peças por caixa (padrão: 10).")
-    lote.add_argument("--json", action="store_true", help="Relatório em JSON.")
+    lote.add_argument(
+        "--formato",
+        choices=("texto", "json", "markdown"),
+        default="texto",
+        help="Formato do relatório (padrão: texto).",
+    )
+    lote.add_argument(
+        "--json", action="store_true", help="Relatório em JSON (atalho de --formato json)."
+    )
     lote.add_argument("--quieto", action="store_true", help="Não imprime cada peça.")
     lote.set_defaults(func=_comando_lote)
 

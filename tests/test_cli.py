@@ -101,3 +101,53 @@ class TestCliLote:
     def test_arquivo_inexistente(self, tmp_path, capsys):
         assert main(["lote", str(tmp_path / "nao_existe.csv")]) == 2
         assert "erro" in capsys.readouterr().err
+
+
+class TestCliLoteMarkdown:
+    def test_tabela_com_escape_de_pipe(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_text(
+            "identificador,peso,cor,comprimento\nA|B,80,azul,15\nQL-002,100,verde,15\n",
+            encoding="utf-8",
+        )
+        codigo = main(["lote", str(arquivo), "--formato", "markdown", "--quieto"])
+        saida = capsys.readouterr().out
+        assert codigo == 0
+        assert "| Métrica | Valor |" in saida
+        assert "| --- | --- |" in saida
+        assert "| Total | 2 |" in saida
+        assert "| Aprovadas | 1 |" in saida
+        assert "| Reprovadas | 1 |" in saida
+        assert r"| Peças reprovadas | A\|B |" in saida
+        assert "| Motivo | Peças |" in saida
+        assert "| peso | 1 |" in saida
+
+    def test_colunas_alinhadas_em_todas_as_linhas(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,80,amarela,15\n",
+            encoding="utf-8",
+        )
+        main(["lote", str(arquivo), "--formato", "markdown", "--quieto"])
+        linhas = [linha for linha in capsys.readouterr().out.splitlines() if linha.startswith("|")]
+        colunas = {linha.count("|") for linha in linhas}
+        assert colunas == {3}
+
+    def test_formato_json_equivale_ao_atalho(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,90,verde,15\n", encoding="utf-8"
+        )
+        main(["lote", str(arquivo), "--formato", "json", "--quieto"])
+        com_formato = json.loads(capsys.readouterr().out)
+        main(["lote", str(arquivo), "--json", "--quieto"])
+        com_atalho = json.loads(capsys.readouterr().out)
+        assert com_formato == com_atalho
+
+    def test_formato_invalido_retorna_erro(self, tmp_path, capsys):
+        arquivo = tmp_path / "pecas.csv"
+        arquivo.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,90,verde,15\n", encoding="utf-8"
+        )
+        assert main(["lote", str(arquivo), "--formato", "xtable"]) == 2
+        assert "invalid choice" in capsys.readouterr().err
