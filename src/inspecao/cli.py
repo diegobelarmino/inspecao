@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import math
 import sys
@@ -132,24 +133,69 @@ def _celula(valor: object) -> str:
     return " ".join(str(valor).split()).replace("|", "\\|")
 
 
-def _imprimir_relatorio_markdown(relatorio: Relatorio) -> None:
+def _relatorio_markdown(relatorio: Relatorio) -> str:
     dados = relatorio.como_dict()
     reprovadas = ", ".join(str(identificador) for identificador in dados["reprovadas_pecas"])
-    print("| Métrica | Valor |")
-    print("| --- | --- |")
-    print(f"| Total | {dados['total']} |")
-    print(f"| Aprovadas | {dados['aprovadas']} |")
-    print(f"| Reprovadas | {dados['reprovadas']} |")
-    print(f"| Peças reprovadas | {_celula(reprovadas) or '—'} |")
-    print(f"| Caixas fechadas | {dados['caixas_fechadas']} |")
-    print(f"| Caixas usadas | {dados['caixas_usadas']} |")
+    linhas = [
+        "| Métrica | Valor |",
+        "| --- | --- |",
+        f"| Total | {dados['total']} |",
+        f"| Aprovadas | {dados['aprovadas']} |",
+        f"| Reprovadas | {dados['reprovadas']} |",
+        f"| Peças reprovadas | {_celula(reprovadas) or '—'} |",
+        f"| Caixas fechadas | {dados['caixas_fechadas']} |",
+        f"| Caixas usadas | {dados['caixas_usadas']} |",
+    ]
     motivos = relatorio.por_motivo
     if motivos:
-        print()
-        print("| Motivo | Peças |")
-        print("| --- | --- |")
-        for campo, quantidade in motivos.items():
-            print(f"| {_celula(campo)} | {quantidade} |")
+        linhas += ["", "| Motivo | Peças |", "| --- | --- |"]
+        linhas += [f"| {_celula(campo)} | {quantidade} |" for campo, quantidade in motivos.items()]
+    return "\n".join(linhas)
+
+
+def _relatorio_csv(relatorio: Relatorio) -> str:
+    dados = relatorio.como_dict()
+    reprovadas = "; ".join(str(identificador) for identificador in dados["reprovadas_pecas"])
+    linhas = [
+        ("metrica", "total", dados["total"]),
+        ("metrica", "aprovadas", dados["aprovadas"]),
+        ("metrica", "reprovadas", dados["reprovadas"]),
+        ("metrica", "pecas_reprovadas", reprovadas),
+        ("metrica", "caixas_fechadas", dados["caixas_fechadas"]),
+        ("metrica", "caixas_usadas", dados["caixas_usadas"]),
+    ]
+    linhas += [("motivo", campo, quantidade) for campo, quantidade in relatorio.por_motivo.items()]
+    buffer = io.StringIO()
+    escritor = csv.writer(buffer, lineterminator="\n")
+    escritor.writerow(["tipo", "chave", "valor"])
+    escritor.writerows(linhas)
+    return buffer.getvalue().rstrip("\n")
+
+
+def _relatorio_texto(relatorio: Relatorio) -> str:
+    linhas = [
+        f"Total: {relatorio.total}",
+        f"Aprovadas: {relatorio.aprovadas}",
+        f"Reprovadas: {relatorio.reprovadas}",
+    ]
+    if relatorio.por_motivo:
+        linhas.append("Motivos:")
+        linhas += [f"  {campo}: {quantidade}" for campo, quantidade in relatorio.por_motivo.items()]
+    linhas += [
+        f"Caixas fechadas: {relatorio.caixas_fechadas}",
+        f"Caixas usadas: {relatorio.caixas_usadas}",
+    ]
+    return "\n".join(linhas)
+
+
+def _relatorio_em(relatorio: Relatorio, formato: str) -> str:
+    if formato == "json":
+        return json.dumps(relatorio.como_dict(), ensure_ascii=False, indent=2)
+    if formato == "markdown":
+        return _relatorio_markdown(relatorio)
+    if formato == "csv":
+        return _relatorio_csv(relatorio)
+    return _relatorio_texto(relatorio)
 
 
 def _inspecao_de(args: argparse.Namespace) -> Inspecao:
@@ -182,21 +228,13 @@ def _comando_lote(args: argparse.Namespace) -> int:
 
     relatorio = Relatorio.de(resultados, armazem)
     formato = "json" if args.json else args.formato
-    if formato == "json":
-        print(json.dumps(relatorio.como_dict(), ensure_ascii=False, indent=2))
-    elif formato == "markdown":
-        _imprimir_relatorio_markdown(relatorio)
+    texto = _relatorio_em(relatorio, formato)
+    if args.saida:
+        Path(args.saida).write_text(texto + "\n", encoding="utf-8")
     else:
-        print()
-        print(f"Total: {relatorio.total}")
-        print(f"Aprovadas: {relatorio.aprovadas}")
-        print(f"Reprovadas: {relatorio.reprovadas}")
-        if relatorio.por_motivo:
-            print("Motivos:")
-            for campo, quantidade in relatorio.por_motivo.items():
-                print(f"  {campo}: {quantidade}")
-        print(f"Caixas fechadas: {relatorio.caixas_fechadas}")
-        print(f"Caixas usadas: {relatorio.caixas_usadas}")
+        if formato == "texto":
+            print()
+        print(texto)
     return 0
 
 
@@ -239,7 +277,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     lote.add_argument("--capacidade", type=int, default=10, help="Peças por caixa (padrão: 10).")
     lote.add_argument(
         "--formato",
-        choices=("texto", "json", "markdown"),
+        choices=("texto", "json", "markdown", "csv"),
         default="texto",
         help="Formato do relatório (padrão: texto).",
     )
@@ -247,6 +285,11 @@ def _construir_parser() -> argparse.ArgumentParser:
         "--json", action="store_true", help="Relatório em JSON (atalho de --formato json)."
     )
     lote.add_argument("--quieto", action="store_true", help="Não imprime cada peça.")
+    lote.add_argument(
+        "--saida",
+        metavar="ARQUIVO",
+        help="Grava o relatório no arquivo em vez de imprimir.",
+    )
     lote.add_argument(
         "--regras",
         metavar="ARQUIVO",

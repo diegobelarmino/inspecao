@@ -139,7 +139,27 @@ inspecao lote pecas.csv --formato markdown --quieto
 | peso | 1 |
 ```
 
-Os formatos disponíveis são `texto` (padrão), `json` e `markdown`; `--json` continua valendo como atalho de `--formato json`.
+Os formatos disponíveis são `texto` (padrão), `json`, `markdown` e `csv`; `--json` continua valendo como atalho de `--formato json`.
+
+Para gravar em arquivo em vez de imprimir, use `--saida`:
+
+```bash
+inspecao lote pecas.csv --formato markdown --quieto --saida relatorio.md
+```
+
+O formato `csv` sai com as colunas `tipo,chave,valor`, uma linha por métrica e uma por motivo — direto para planilha:
+
+```csv
+tipo,chave,valor
+metrica,total,3
+metrica,aprovadas,1
+metrica,reprovadas,2
+metrica,pecas_reprovadas,QL-002
+metrica,caixas_fechadas,0
+metrica,caixas_usadas,1
+motivo,peso,1
+motivo,comprimento,1
+```
 
 ## Regras declarativas em arquivo
 
