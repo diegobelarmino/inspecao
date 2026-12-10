@@ -263,6 +263,53 @@ class TestCliLoteFalhar:
         assert main(["lote", str(pecas), "--quieto", "--falhar"]) == 0
 
 
+class TestCliValidar:
+    def test_arquivo_completo_sai_com_zero(self, tmp_path, capsys):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,100,azul,15\nQL-002,80,verde,12\n",
+            encoding="utf-8",
+        )
+        assert main(["validar", str(pecas)]) == 0
+        saida = capsys.readouterr().out
+        assert "Peças: 2" in saida
+        assert "Colunas (4): comprimento, cor, identificador, peso" in saida
+        assert "encontram seus campos" in saida
+
+    def test_campo_ausente_sai_com_um(self, tmp_path, capsys):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text(
+            "identificador,peso,cor,comprimento\nQL-001,100,azul,15\nQL-002,80,azul,\n",
+            encoding="utf-8",
+        )
+        assert main(["validar", str(pecas)]) == 1
+        assert "comprimento: 1 peça(s)" in capsys.readouterr().out
+
+    def test_saida_json(self, tmp_path, capsys):
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text("identificador,peso,cor\nQL-001,100,azul\n", encoding="utf-8")
+        main(["validar", str(pecas), "--json"])
+        dados = json.loads(capsys.readouterr().out)
+        assert dados["pecas"] == 1
+        assert dados["campos_ausentes"] == {"comprimento": 1}
+
+    def test_regras_declarativas_so_exigem_seus_campos(self, tmp_path, capsys):
+        regras = tmp_path / "regras.json"
+        regras.write_text(
+            json.dumps(
+                {"criterios": [{"tipo": "conjunto", "campo": "cor", "permitidos": ["azul"]}]}
+            ),
+            encoding="utf-8",
+        )
+        pecas = tmp_path / "pecas.csv"
+        pecas.write_text("identificador,cor\nQL-001,azul\n", encoding="utf-8")
+        assert main(["validar", str(pecas), "--regras", str(regras)]) == 0
+
+    def test_arquivo_inexistente_sai_com_dois(self, tmp_path, capsys):
+        assert main(["validar", str(tmp_path / "nao.csv")]) == 2
+        assert "erro" in capsys.readouterr().err
+
+
 class TestCliLoteJson:
     def test_lista_valida(self, tmp_path, capsys):
         arquivo = tmp_path / "pecas.json"

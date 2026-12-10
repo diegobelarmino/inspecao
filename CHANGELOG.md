@@ -15,6 +15,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Opção `--formato {texto,json,markdown,csv}` no comando `lote`, com tabela Markdown pronta para colar, escape de `|` nos identificadores e CSV no formato `tipo,chave,valor`; `--json` segue como atalho.
 - Opção `--saida` no comando `lote` para gravar o relatório em arquivo.
 - `action.yml`: action composite que roda a inspeção no CI e publica o relatório no job summary, com workflow de exemplo usando `uses: ./`.
+- Comando `validar` (`--regras`, `--delimitador`, `--json`) para conferir colunas e campos ausentes antes de rodar o lote.
 - Opção `--falhar` no comando `lote`, que sai com código `1` quando há peça reprovada.
 - Comando `lote` aceita JSON (lista de objetos) além de CSV, escolhido pela extensão do arquivo, com erro claro para extensão desconhecida ou JSON inválido.
 

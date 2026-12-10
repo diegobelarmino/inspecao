@@ -167,6 +167,20 @@ Para usar em CI, `--falhar` sai com código `1` quando houver peça reprovada (s
 inspecao lote pecas.csv --quieto --falhar
 ```
 
+### Conferir o arquivo antes
+
+`validar` é o dry-run: lê o arquivo, mostra as colunas e informa, para cada campo exigido pelas regras, quantas peças não têm o campo.
+
+```bash
+inspecao validar pecas.csv --regras regras.toml
+# Arquivo: pecas.csv
+# Peças: 3
+# Colunas (5): comprimento, cor, identificador, lote, peso
+# Todas as regras encontram seus campos em todas as peças.
+```
+
+Sai com `0` quando está tudo coberto, `1` quando falta campo em alguma peça e `2` em erro de leitura. `--json` devolve o mesmo resumo estruturado.
+
 ## Regras declarativas em arquivo
 
 As regras embutidas (peso, cor e comprimento) são só o padrão. Para inspecionar outro domínio, aponte `--regras` para um JSON ou TOML:
