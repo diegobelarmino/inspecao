@@ -16,6 +16,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Corrigido
 
 - CSV exportado do Excel (UTF-8 com BOM) mantém a coluna `identificador`; antes toda peça virava `linha-N`.
+- `Peca.valor("identificador")` devolve o identificador, permitindo critérios sobre esse campo; antes devolvia `None` e reprovava toda peça.
 
 ## [0.1.0] - 2026-12-04
 

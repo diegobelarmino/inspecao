@@ -1,6 +1,6 @@
 import pytest
 
-from inspecao import Conjunto, Faixa, Inspecao, Peca
+from inspecao import Conjunto, Faixa, Inspecao, Peca, Regex
 
 
 def regra_padrao() -> Inspecao:
@@ -19,6 +19,17 @@ class TestPeca:
         assert peca.identificador == "QL-001"
         assert peca.valor("peso") == 100
         assert peca.valor("inexistente") is None
+
+    def test_valor_do_identificador(self):
+        assert Peca("QL-001").valor("identificador") == "QL-001"
+
+    def test_identificador_tem_prioridade_sobre_atributo_de_mesmo_nome(self):
+        assert Peca("QL-001", identificador="outro").valor("identificador") == "QL-001"
+
+    def test_criterio_pode_validar_o_identificador(self):
+        resultado = Inspecao([Regex("identificador", r"QL-\d{3}")]).avaliar(Peca("XX-1"))
+        assert resultado.campos_reprovados == ("identificador",)
+        assert Inspecao([Regex("identificador", r"QL-\d{3}")]).avaliar(Peca("QL-001")).aprovado
 
     def test_atributos_sao_imutaveis(self):
         peca = Peca("QL-001", peso=100)
