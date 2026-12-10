@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -14,6 +15,7 @@ from .armazem import Armazem
 from .criterios import Conjunto, Faixa
 from .inspecao import Inspecao, Resultado
 from .peca import Peca
+from .regras import carregar_regras
 from .relatorio import Relatorio
 
 REGRA_PADRAO = (
@@ -34,16 +36,25 @@ def _texto(valor: object) -> str:
     return str(valor).strip()
 
 
+def _atributo(bruto: str) -> object:
+    """Converte para número quando o texto é numérico finito; senão mantém texto."""
+    try:
+        numero = _num(bruto)
+    except ValueError:
+        return bruto
+    return numero if math.isfinite(numero) else bruto
+
+
 def _peca_de_registro(registro: Mapping[str, object], numero: int) -> Peca:
+    """Converte um registro de CSV/JSON em peça, preservando todas as colunas."""
     identificador = _texto(registro.get("identificador")) or f"linha-{numero}"
     atributos: dict[str, object] = {}
-    for campo in ("peso", "comprimento"):
-        bruto = _texto(registro.get(campo))
+    for chave, valor in registro.items():
+        if not isinstance(chave, str) or chave == "identificador":
+            continue
+        bruto = _texto(valor)
         if bruto:
-            atributos[campo] = _num(bruto)
-    cor = _texto(registro.get("cor"))
-    if cor:
-        atributos["cor"] = cor
+            atributos[chave] = _atributo(bruto)
     return Peca(identificador, **atributos)
 
 
@@ -127,18 +138,23 @@ def _imprimir_relatorio_markdown(relatorio: Relatorio) -> None:
             print(f"| {_celula(campo)} | {quantidade} |")
 
 
+def _inspecao_de(args: argparse.Namespace) -> Inspecao:
+    criterios = carregar_regras(args.regras) if args.regras else REGRA_PADRAO
+    return Inspecao(criterios)
+
+
 def _comando_avaliar(args: argparse.Namespace) -> int:
     atributos: dict[str, object] = {"peso": args.peso, "comprimento": args.comprimento}
     if args.cor:
         atributos["cor"] = args.cor
-    resultado = Inspecao(REGRA_PADRAO).avaliar(Peca(args.id, **atributos))
+    resultado = _inspecao_de(args).avaliar(Peca(args.id, **atributos))
     _imprimir_resultado(resultado, args.json)
     return 0 if resultado.aprovado else 1
 
 
 def _comando_lote(args: argparse.Namespace) -> int:
     caminho = Path(args.arquivo)
-    inspecao = Inspecao(REGRA_PADRAO)
+    inspecao = _inspecao_de(args)
     armazem = Armazem(capacidade=args.capacidade)
     resultados: list[Resultado] = []
 
@@ -189,6 +205,11 @@ def _construir_parser() -> argparse.ArgumentParser:
     avaliar.add_argument("--cor", help="Cor da peça.")
     avaliar.add_argument("--comprimento", required=True, type=_num, help="Comprimento em cm.")
     avaliar.add_argument("--json", action="store_true", help="Saída em JSON.")
+    avaliar.add_argument(
+        "--regras",
+        metavar="ARQUIVO",
+        help="Regras em JSON ou TOML (padrão: regras embutidas).",
+    )
     avaliar.set_defaults(func=_comando_avaliar)
 
     lote = sub.add_parser(
@@ -207,6 +228,11 @@ def _construir_parser() -> argparse.ArgumentParser:
         "--json", action="store_true", help="Relatório em JSON (atalho de --formato json)."
     )
     lote.add_argument("--quieto", action="store_true", help="Não imprime cada peça.")
+    lote.add_argument(
+        "--regras",
+        metavar="ARQUIVO",
+        help="Regras em JSON ou TOML (padrão: regras embutidas).",
+    )
     lote.set_defaults(func=_comando_lote)
 
     return parser

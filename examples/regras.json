@@ -1,0 +1,24 @@
+{
+  "criterios": [
+    {
+      "tipo": "faixa",
+      "campo": "peso",
+      "minimo": 95,
+      "maximo": 105,
+      "unidade": "g",
+      "rotulo": "Peso"
+    },
+    {
+      "tipo": "conjunto",
+      "campo": "cor",
+      "permitidos": ["azul", "verde"],
+      "rotulo": "Cor"
+    },
+    {
+      "tipo": "regex",
+      "campo": "lote",
+      "padrao": "LOT-\\d{3}",
+      "rotulo": "Lote"
+    }
+  ]
+}

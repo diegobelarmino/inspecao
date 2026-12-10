@@ -9,6 +9,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Adicionado
 
 - Exemplo executável `examples/criterio_personalizado.py` com um critério próprio (`Par`), rodado na CI.
+- Regras declarativas em JSON ou TOML via `--regras` e `carregar_regras()`, com exemplos em `examples/regras.toml` e `examples/regras.json`.
 - Critério `Regex` para validar campos textuais com expressões regulares, incluindo validação do padrão na criação e mensagens de falha em português.
 - Opção `--versao` na CLI, que imprime a versão instalada a partir de `__version__`.
 - Opção `--formato {texto,json,markdown}` no comando `lote`, com tabela Markdown pronta para colar e escape de `|` nos identificadores; `--json` segue como atalho.
@@ -18,6 +19,7 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 - CSV exportado do Excel (UTF-8 com BOM) mantém a coluna `identificador`; antes toda peça virava `linha-N`.
 - `Peca.valor("identificador")` devolve o identificador, permitindo critérios sobre esse campo; antes devolvia `None` e reprovava toda peça.
+- Comando `lote` preserva **todas** as colunas do arquivo como atributos da peça (antes só `peso`, `cor` e `comprimento` chegavam às regras), convertendo valores numéricos automaticamente.
 
 ## [0.1.0] - 2026-12-04
 

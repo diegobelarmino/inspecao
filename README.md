@@ -141,6 +141,45 @@ inspecao lote pecas.csv --formato markdown --quieto
 
 Os formatos disponíveis são `texto` (padrão), `json` e `markdown`; `--json` continua valendo como atalho de `--formato json`.
 
+## Regras declarativas em arquivo
+
+As regras embutidas (peso, cor e comprimento) são só o padrão. Para inspecionar outro domínio, aponte `--regras` para um JSON ou TOML:
+
+```bash
+inspecao lote pecas.csv --regras examples/regras.toml --quieto
+inspecao avaliar --id QL-001 --peso 100 --cor azul --comprimento 15 --regras examples/regras.json
+```
+
+```toml
+[[criterios]]
+tipo = "faixa"
+campo = "peso"
+minimo = 95
+maximo = 105
+unidade = "g"
+rotulo = "Peso"
+
+[[criterios]]
+tipo = "conjunto"
+campo = "cor"
+permitidos = ["azul", "verde"]
+
+[[criterios]]
+tipo = "regex"
+campo = "lote"
+padrao = "LOT-\\d{3}"
+```
+
+| `tipo` | Campos obrigatórios | Opcionais |
+| --- | --- | --- |
+| `faixa` | `campo`, `minimo`, `maximo` | `unidade`, `rotulo` |
+| `conjunto` | `campo`, `permitidos` | `rotulo` |
+| `regex` | `campo`, `padrao` | `rotulo` |
+
+Toda coluna do CSV/JSON vira atributo da peça. Valores numéricos são convertidos automaticamente (`55` vira `55.0`, `1,5` vira `1.5`), então uma regra `faixa` funciona em qualquer coluna numérica. Arquivos `.toml` exigem Python 3.11+ (`tomllib`); `.json` funciona em todas as versões suportadas.
+
+No código, o mesmo carregamento está disponível como `carregar_regras("regras.toml")`.
+
 ## Regras da CLI padrão
 
 | Campo | Regra |
