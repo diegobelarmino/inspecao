@@ -30,7 +30,7 @@ src/inspecao/
   inspecao.py    # Inspecao, Resultado
   armazem.py     # Armazem, Caixa, Evento
   relatorio.py   # Relatorio
-  cli.py         # argparse: avaliar, lote
+  cli.py         # argparse: avaliar, lote, validar
 tests/           # pytest, sem mocks: valores reais
 ```
 
